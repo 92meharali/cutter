@@ -2,6 +2,7 @@
 
 #include "Configuration.h"
 #include "PreferencesDialog.h"
+#include "common/Helpers.h"
 #include "ui_InterfaceOptionsWidget.h"
 
 InterfaceOptionsWidget::InterfaceOptionsWidget(PreferencesDialog *dialog)
@@ -63,13 +64,18 @@ void InterfaceOptionsWidget::setUpQuickFilter()
             &Configuration::setShowQuickFilter);
 
     ui->itemCountCheckBox->setChecked(Config()->getItemCountVisible());
-    connect(ui->itemCountCheckBox, &QCheckBox::toggled, this, [this](bool checked) {
-        Config()->setItemCountVisible(checked);
-        ui->hideItemCountCheckBox->setEnabled(checked);
-    });
+    connect(ui->itemCountCheckBox, &QCheckBox::toggled, Config(),
+            &Configuration::setItemCountVisible);
 
     connect(ui->hideItemCountCheckBox, &QCheckBox::toggled, Config(),
             &Configuration::setItemCountAutoHide);
     ui->hideItemCountCheckBox->setChecked(Config()->getItemCountAutoHide());
     ui->hideItemCountCheckBox->setEnabled(ui->itemCountCheckBox->isChecked());
+    connect(Config(), &Configuration::itemCountOptionsChanged, this, [this]() {
+        const bool visible = Config()->getItemCountVisible();
+        qhelpers::setCheckedWithoutSignals(ui->itemCountCheckBox, visible);
+        qhelpers::setCheckedWithoutSignals(ui->hideItemCountCheckBox,
+                                           Config()->getItemCountAutoHide());
+        ui->hideItemCountCheckBox->setEnabled(visible);
+    });
 }
