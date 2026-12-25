@@ -1402,6 +1402,9 @@ void MainWindow::manageLayouts()
 
 void MainWindow::addWidget(CutterDockWidget *widget)
 {
+    if (!ui->actionUnlock->isChecked()) {
+        widget->setFeatures(QDockWidget::NoDockWidgetFeatures);
+    }
     dockWidgets.push_back(widget);
 }
 

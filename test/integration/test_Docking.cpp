@@ -1,6 +1,6 @@
 /**
  * @file test_Docking.cpp
- * @brief Cutter's own dock behavior: the docking modifier and closing extra docks.
+ * @brief Cutter's own dock behavior: the docking modifier, panel lock and closing extra docks.
  *
  * Covers: CutterDockWidget and MainWindow dock handling.
  */
@@ -49,6 +49,7 @@ private slots:
     void initTestCase();
 
     void modifierHeldBlocksDockingWhileMoving();
+    void newDockRespectsPanelLock();
     void closedExtraDockLeavesNoDanglingDock();
 
 private:
@@ -93,6 +94,24 @@ void TestDocking::modifierHeldBlocksDockingWhileMoving()
     QTest::keyRelease(window, key, Qt::NoModifier);
     dock->move(dock->pos() + QPoint(moveStep, moveStep));
     QTRY_COMPARE(dock->allowedAreas(), Qt::AllDockWidgetAreas);
+}
+
+/**
+ * @brief A dock opened while panels are locked inherits the panel lock.
+ */
+void TestDocking::newDockRespectsPanelLock()
+{
+    main->lockDocks(true);
+    auto *dock = main->addNewMemoryWidget(MemoryWidgetType::Disassembly,
+                                          CutterTest::core()->getOffset(), false);
+    const auto cleanup = qScopeGuard([this, dock]() {
+        main->lockDocks(false);
+        if (dock) {
+            dock->close();
+        }
+    });
+    QVERIFY(dock);
+    QCOMPARE(dock->features(), QDockWidget::NoDockWidgetFeatures);
 }
 
 /**
